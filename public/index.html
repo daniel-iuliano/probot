@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CoinEx Pro Bot</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <h1>CoinEx Pro Bot</h1>
+        <p>Scanner · Señal MTF · Previews · Multi-trade</p>
+      </div>
+
+      <div class="topbar-stats">
+        <div class="mini-stat">
+          <span>Estado API</span>
+          <strong id="healthBadge">Cargando...</strong>
+        </div>
+        <div class="mini-stat">
+          <span>USDT disponible</span>
+          <strong id="topUsdtBalance">-</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Bot</span>
+          <strong id="botStatus">-</strong>
+        </div>
+        <div class="mini-stat auto-toggle-box">
+        <span>Auto Trading</span>
+        <div class="auto-toggle-row">
+            <strong id="autoStatusLabel">-</strong>
+            <button id="autoToggleBtn" class="btn btn-secondary small">Cambiar</button>
+        </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="main-column">
+        <div class="panel">
+          <div class="section-head">
+            <h3>Estado del sistema</h3>
+            <span class="section-note">Monitor general</span>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-row"><span>Status</span><strong id="botStatusPanel">-</strong></div>
+            <div class="info-row"><span>Última acción</span><strong id="botAction">-</strong></div>
+            <div class="info-row"><span>Error</span><strong id="botError">-</strong></div>
+            <div class="info-row"><span>Símbolos disponibles</span><strong id="symbolsCount">-</strong></div>
+          </div>
+        </div>
+
+        <div class="panel panel-hero">
+          <div class="hero-left">
+            <h2>Señal actual</h2>
+
+            <div class="config-grid">
+              <div class="field">
+                <label for="symbolSearch">Buscar símbolo</label>
+                <input id="symbolSearch" type="text" placeholder="ETH, PEPE, BONK..." />
+              </div>
+
+              <div class="field">
+                <label for="symbol">Símbolo</label>
+                <select id="symbol"></select>
+                <small id="symbolHint" class="hint">Cargando mercados...</small>
+              </div>
+
+              <div class="field">
+                <label for="memeOnly">Filtro</label>
+                <select id="memeOnly">
+                  <option value="all" selected>Todos</option>
+                  <option value="meme">Solo meme-like</option>
+                  <option value="normal">Ocultar meme-like</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="signalPeriod">Trigger timeframe</label>
+                <select id="signalPeriod">
+                  <option value="1min">1min</option>
+                  <option value="3min">3min</option>
+                  <option value="5min" selected>5min</option>
+                  <option value="15min">15min</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="percent">Balance base</label>
+                <select id="percent">
+                  <option value="5">5%</option>
+                  <option value="15">15%</option>
+                  <option value="20" selected>20%</option>
+                  <option value="50">50%</option>
+                  <option value="75">75%</option>
+                  <option value="100">100%</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="sl">Stop Loss %</label>
+                <input id="sl" type="number" min="0.1" step="0.1" value="0.5" />
+              </div>
+
+              <div class="field">
+                <label for="tp">Take Profit %</label>
+                <input id="tp" type="number" min="0.1" step="0.1" value="2" />
+              </div>
+
+              <div class="field field-market">
+                <label>Mercado</label>
+                <div class="market-pill" id="marketPreview">-</div>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <button id="refreshSignalBtn" class="btn btn-secondary">Actualizar señal</button>
+              <button id="previewBtn" class="btn btn-primary">Ver</button>
+              <button id="reloadSymbolsBtn" class="btn btn-secondary">Recargar símbolos</button>
+              <button id="refreshBtn" class="btn btn-secondary">Refrescar dashboard</button>
+            </div>
+
+            <div id="resultBox" class="result-box hidden"></div>
+          </div>
+
+          <div class="hero-right">
+            <div class="signal-card big">
+              <span>Score</span>
+              <strong id="signalScore">-</strong>
+            </div>
+            <div class="signal-card">
+              <span>Etiqueta</span>
+              <strong id="signalLabel">-</strong>
+            </div>
+            <div class="signal-card">
+              <span>Acción</span>
+              <strong id="signalAction">-</strong>
+            </div>
+            <div class="signal-card">
+              <span>Régimen</span>
+              <strong id="metricRegime">-</strong>
+            </div>
+          </div>
+        </div>
+
+        <div id="signalAlert" class="signal-alert neutral">Sin datos</div>
+
+        <div class="panel">
+          <h3>Métricas de señal</h3>
+          <div class="metrics-grid">
+            <div class="metric-box"><span>Long prob.</span><strong id="metricLongProb">-</strong></div>
+            <div class="metric-box"><span>Short prob.</span><strong id="metricShortProb">-</strong></div>
+            <div class="metric-box"><span>Bias 1h</span><strong id="metricBias1h">-</strong></div>
+            <div class="metric-box"><span>Bias 15m</span><strong id="metricBias15m">-</strong></div>
+            <div class="metric-box"><span>Bias trigger</span><strong id="metricBiasTrigger">-</strong></div>
+            <div class="metric-box"><span>RSI 5</span><strong id="metricRsi5">-</strong></div>
+            <div class="metric-box"><span>RSI 15</span><strong id="metricRsi15">-</strong></div>
+            <div class="metric-box"><span>RSI 1h</span><strong id="metricRsi1h">-</strong></div>
+            <div class="metric-box"><span>ATR Ratio</span><strong id="metricAtrRatio">-</strong></div>
+            <div class="metric-box"><span>OI Ratio</span><strong id="metricOiRatio">-</strong></div>
+            <div class="metric-box"><span>Volume Ratio</span><strong id="metricVolumeRatio">-</strong></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <h3>Oportunidades detectadas</h3>
+            <span class="section-note">Escaneo del mercado</span>
+          </div>
+          <div id="scannerAlertBox" class="list-stack">
+            <div class="empty-state">Sin oportunidades destacadas.</div>
+          </div>
+        </div>
+        <div class="panel">
+        <div class="section-head">
+            <h3>Auto Trading</h3>
+            <span class="section-note">Actividad automática</span>
+        </div>
+
+        <div class="auto-panels">
+            <div>
+            <h4 class="subhead">Abiertas por auto</h4>
+            <div id="autoOpenedBox" class="list-stack compact">
+                <div class="empty-state">Sin aperturas automáticas.</div>
+            </div>
+            </div>
+
+            <div>
+            <h4 class="subhead">Cerradas por auto TP</h4>
+            <div id="autoClosedBox" class="list-stack compact">
+                <div class="empty-state">Sin cierres automáticos.</div>
+            </div>
+            </div>
+        </div>
+        </div>
+        <div class="panel">
+          <div class="section-head">
+            <h3>Trades activos</h3>
+            <span class="section-note">Seguimiento minuto a minuto</span>
+          </div>
+          <div id="tradesBox" class="list-stack">
+            <div class="empty-state">Sin trades activos.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <h3>Estado interno</h3>
+          </div>
+          <pre id="rawStatus">Sin datos</pre>
+        </div>
+      </section>
+
+      <aside class="side-column">
+        <div class="panel sticky">
+          <div class="section-head">
+            <h3>Previews pendientes</h3>
+            <span class="section-note">Listos para ejecutar</span>
+          </div>
+          <div id="draftsBox" class="list-stack compact">
+            <div class="empty-state">Sin previews.</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
